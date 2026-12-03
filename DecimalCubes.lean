@@ -264,27 +264,38 @@ private theorem length_word (n : ℕ) : (word n).length = 3*2^n := by
   | zero => rfl
   | succ n ih => rw [word, length_expand, ih, pow_succ]; ring
 
-private theorem middle_digits (w : List Sym) (hw : ∀ s ∈ w, internal s) :
-    ∃ ds : List ℕ, ds.length = 4*w.length ∧ (∀ d ∈ ds, 2 ≤ d) ∧
-      Nat.digits 10 (Nat.ofDigits 10000 ((w ++ [0]).map block)) = ds ++ [6,2,7] := by
+private theorem middle_digits_of_blocks
+    (encode : Sym → ℕ) (width least : ℕ) (head : List ℕ)
+    (hhead : Nat.digits 10 (encode 0) = head)
+    (hdigits : ∀ s : Sym, internal s →
+      (Nat.digits 10 (encode s)).length = width ∧
+        ∀ d ∈ Nat.digits 10 (encode s), least ≤ d)
+    (w : List Sym) (hw : ∀ s ∈ w, internal s) :
+    ∃ ds : List ℕ, ds.length = width*w.length ∧ (∀ d ∈ ds, least ≤ d) ∧
+      Nat.digits 10 (Nat.ofDigits (10^width) ((w ++ [0]).map encode)) = ds ++ head := by
   induction w with
-  | nil => exact ⟨[], by decide, by simp, by decide⟩
+  | nil => exact ⟨[], by simp, by simp, by simpa [Nat.ofDigits_cons] using hhead⟩
   | cons s w ih =>
     obtain ⟨ds,hl,hd,he⟩ := ih (fun t ht => hw t (by simp [ht]))
-    obtain ⟨hb,hg⟩ := block_digits s (hw s (by simp))
-    refine ⟨Nat.digits 10 (block s) ++ ds, ?_, ?_, ?_⟩
-    · simp [hb,hl]; omega
+    obtain ⟨hb,hg⟩ := hdigits s (hw s (by simp))
+    refine ⟨Nat.digits 10 (encode s) ++ ds, ?_, ?_, ?_⟩
+    · simp only [List.length_append, List.length_cons, hb, hl]
+      ring
     · intro d h; rcases List.mem_append.mp h with h | h
       · exact hg d h
       · exact hd d h
-    · let m := Nat.ofDigits 10000 ((w ++ [0]).map block)
-      have hh := Nat.digits_append_digits (m := m) (n := block s) (by decide : 0 < 10)
+    · let m := Nat.ofDigits (10^width) ((w ++ [0]).map encode)
+      have hh := Nat.digits_append_digits (m := m) (n := encode s) (by decide : 0 < 10)
       rw [hb] at hh
-      rw [show (10 : ℕ)^4 = 10000 by decide] at hh
-      change Nat.digits 10 (block s + 10000 * m) = _
+      change Nat.digits 10 (encode s + 10^width * m) = _
       rw [← hh, List.append_assoc]
-      change _ ++ Nat.digits 10 (Nat.ofDigits 10000 ((w ++ [0]).map block)) = _
+      change _ ++ Nat.digits 10 (Nat.ofDigits (10^width) ((w ++ [0]).map encode)) = _
       rw [he]
+
+private theorem middle_digits (w : List Sym) (hw : ∀ s ∈ w, internal s) :
+    ∃ ds : List ℕ, ds.length = 4*w.length ∧ (∀ d ∈ ds, 2 ≤ d) ∧
+      Nat.digits 10 (Nat.ofDigits 10000 ((w ++ [0]).map block)) = ds ++ [6,2,7] :=
+  middle_digits_of_blocks block 4 2 [6,2,7] (by decide) block_digits w hw
 
 /-- Complete digit decomposition, in mathlib's least-significant-first order.
 The unrestricted length of the word is quantified by the index n. -/
@@ -490,4 +501,153 @@ theorem non_nines_exact (n : ℕ) :
   simp [score, costPoly, Cubic.eval]
   ring
 
+namespace MinimumThree
+
+/-! ## Cubes with least decimal digit three
+
+  The same dyadic word is evaluated in radix 10^12. The new evaluation uses
+  a different leading coefficient and borrow, then drops six trailing zeros.
+-/
+
+/-- Roots for OEIS A291642. -/
+def root : ℕ → ℕ
+  | 0 => 157897999999
+  | n + 1 => root n * 10 ^ (12 * 2^n) - 1
+
+private abbrev radix : ℕ := 1000000000000
+private abbrev scale : ℤ := 1000000
+private abbrev seed : ℤ := 157898
+private abbrev borrow : ℤ := 74796
+
+/-- The signed coefficient plus the incoming borrow minus the outgoing
+borrow. The first and last flags correct the leading part and the final
+borrow, respectively. -/
+private def readBlock (v : V) : ℤ :=
+  ((radix : ℤ) - 1)*v.mass +
+    ((borrow-1)*radix - 3*seed^2*scale)*v.q -
+    (borrow-1)*v.p + 3*seed*v.a - scale*v.b +
+    (seed^3-radix)*v.first + v.last
+
+private def block (s : Sym) : ℕ := (readBlock (coeff s)).toNat
+
+private theorem certBlock : ∀ s : Sym, (block s : ℤ) = readBlock (coeff s) := by decide
+
+private theorem numeral (w : List Sym) :
+    ((Nat.ofDigits radix (w.map block) : ℕ) : ℤ) = readBlock (weight radix w) := by
+  induction w with
+  | nil => decide
+  | cons s w ih =>
+    simp only [List.map_cons, Nat.ofDigits_cons, Nat.cast_add, Nat.cast_mul] at *
+    rw [ih, certBlock]
+    simp only [weight, readBlock, mix]
+    ring
+
+private theorem root_lower_bound (n : ℕ) : n + 2 ≤ root n := by
+  induction n with
+  | zero => decide
+  | succ n ih =>
+    have hp : 2 ≤ 10^(12*2^n) := Nat.one_lt_pow (by positivity) (by decide)
+    have hm := Nat.mul_le_mul_left (root n) hp
+    simp only [root]
+    omega
+
+private theorem root_value (n : ℕ) : (root n : ℤ) = seed*scale*K n radix - U n radix := by
+  induction n with
+  | zero => decide
+  | succ n ih =>
+    have hr : 0 < root n := by have := root_lower_bound n; omega
+    have hp : 0 < root n * 10^(12*2^n) := Nat.mul_pos hr (by positivity)
+    rw [root, Nat.cast_sub (by omega : 1 ≤ root n * 10^(12*2^n))]
+    push_cast
+    rw [ih, K, U, pow_mul]
+    change (seed*scale*K n radix - U n radix) * (radix : ℤ)^(2^n) - 1 =
+      seed*scale*((radix : ℤ)^(2^n) * K n radix) -
+        ((radix : ℤ)^(2^n) * U n radix + 1)
+    ring
+
+/-- The normalized word evaluates to the cube multiplied by one million. -/
+private theorem cube_word (n : ℕ) :
+    Nat.ofDigits radix ((word n).map block) = 1000000 * root n^3 := by
+  have h := numeral (word n)
+  rw [weight_word] at h
+  have g := geom n (radix : ℤ)
+  have H : ((Nat.ofDigits radix ((word n).map block) : ℕ) : ℤ) = 1000000*(root n : ℤ)^3 := by
+    rw [h, root_value]
+    simp only [expected, readBlock]
+    linear_combination g
+  exact_mod_cast H
+
+private def head : List ℕ := [6,9,9,9,5,3,6,4,9,7,7,6,6,3,9,3]
+private def tail : List ℕ := [9,9,9,9,9,9]
+
+private theorem head_digits : Nat.digits 10 (block 0) = head := by decide
+
+private theorem block_digits : ∀ s : Sym, internal s →
+    (Nat.digits 10 (block s)).length = 12 ∧
+      ∀ d ∈ Nat.digits 10 (block s), 3 ≤ d := by decide
+
+/-- The six trailing nines, the interior digits, and the sixteen leading
+digits, in the least-significant-first order of mathlib's digit list. -/
+theorem decimal_expansion (n : ℕ) : ∃ ds : List ℕ,
+    Nat.digits 10 (root n^3) =
+      [9,9,9,9,9,9] ++ ds ++ [6,9,9,9,5,3,6,4,9,7,7,6,6,3,9,3] ∧
+    ds.length + 24 = 36 * 2^n ∧ (∀ d ∈ ds, 3 ≤ d) := by
+  obtain ⟨e,w,he,hw,hn⟩ := frame n
+  obtain ⟨ds,hl,hd,hds⟩ := middle_digits_of_blocks block 12 3 head head_digits block_digits w hw
+  have hc := cube_word n
+  rw [hn, List.map_cons, Nat.ofDigits_cons] at hc
+  have be : block e = 999999000000 := by rcases he with rfl | rfl <;> decide
+  rw [be] at hc
+  let m := Nat.ofDigits radix ((w ++ [0]).map block)
+  change 999999000000 + 1000000000000*m = 1000000 * root n^3 at hc
+  have hh : root n^3 = 999999 + 1000000*m := by omega
+  have join := Nat.digits_append_digits (m := m) (n := 999999) (by decide : 0 < 10)
+  rw [show Nat.digits 10 999999 = tail by decide] at join
+  refine ⟨ds, ?_, ?_, hd⟩
+  · rw [hh]
+    change Nat.digits 10 (999999 + 10^tail.length*m) = tail ++ ds ++ head
+    rw [← join, List.append_assoc]
+    change tail ++ Nat.digits 10 (Nat.ofDigits (10^12) ((w ++ [0]).map block)) = _
+    rw [hds]
+  · have h := length_word n
+    rw [hn] at h
+    simp only [List.length_cons, List.length_nil, List.length_append] at h
+    omega
+
+theorem digit_count (n : ℕ) : (Nat.digits 10 (root n^3)).length = 36*2^n - 2 := by
+  obtain ⟨ds, he, hl, _⟩ := decimal_expansion n
+  rw [he]
+  simp only [List.length_append, List.length_cons, List.length_nil]
+  omega
+
+theorem least_digit (n : ℕ) : (Nat.digits 10 (root n^3)).min? = some 3 := by
+  obtain ⟨ds, he, _, hd⟩ := decimal_expansion n
+  change Nat.digits 10 (root n^3) = tail ++ ds ++ head at he
+  rw [he, List.min?_eq_some_iff]
+  constructor
+  · exact List.mem_append.mpr (Or.inr (by decide : 3 ∈ head))
+  · intro d hm
+    rcases List.mem_append.mp hm with hm | hm
+    · rcases List.mem_append.mp hm with ht | hs
+      · exact (by decide : ∀ k ∈ tail, 3 ≤ k) d ht
+      · exact hd d hs
+    · exact (by decide : ∀ k ∈ head, 3 ≤ k) d hm
+
+/-- The defining set of OEIS A291642 is infinite. -/
+theorem oeis_A291642 :
+    Set.Infinite {u : ℕ | (Nat.digits 10 (u^3)).min? = some 3} := by
+  apply Set.infinite_of_forall_exists_gt
+  intro bound
+  exact ⟨root bound, least_digit bound, by have := root_lower_bound bound; omega⟩
+
+/-- Infinitely many distinct cubes have least decimal digit three. -/
+theorem infinitely_many_cubes :
+    Set.Infinite {c : ℕ | (∃ u : ℕ, u^3 = c) ∧ (Nat.digits 10 c).min? = some 3} := by
+  apply Set.infinite_of_forall_exists_gt
+  intro bound
+  refine ⟨root bound^3, ⟨⟨root bound, rfl⟩, least_digit bound⟩, ?_⟩
+  calc bound < root bound := by have := root_lower_bound bound; omega
+       _ ≤ root bound^3 := Nat.le_self_pow (by decide) _
+
+end MinimumThree
 end DecimalCubes

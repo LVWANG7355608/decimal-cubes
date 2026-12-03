@@ -46,3 +46,14 @@ Run `python verify.py` to compare exact decimal multiplication against the block
 Starting from `v(0) = 157897999999` and taking `v(n+1) = 10^(12·2^n) v(n) − 1` gives infinitely many distinct cubes with least decimal digit exactly 3. Every cube in this family starts with 3936677946359996 and has `36·2^n − 2` digits. In particular, [OEIS A291642](https://oeis.org/A291642) is infinite.
 
 The [proof note](minimum-three.md) gives the signed coefficients and the complete borrow calculation. Run `node verify-minimum-three.mjs` to check the first 16 cubes against the block formula using exact integer arithmetic.
+
+The [Lean proof](DecimalCubes.lean#L504) uses the same certified subdivision with twelve-digit blocks. Its theorems are in the `DecimalCubes.MinimumThree` namespace.
+
+| Declaration | Statement |
+| --- | --- |
+| `decimal_expansion`, `digit_count` | Every cube starts with 3936677946359996, ends in six nines and has exactly `36·2^n − 2` digits. Every intervening digit is at least 3. |
+| `least_digit` | Every cube has least decimal digit exactly 3. |
+| `oeis_A291642` | The set of roots whose cubes have least decimal digit 3 is infinite. |
+| `infinitely_many_cubes` | The set of distinct cubes with least decimal digit 3 is infinite. |
+
+The same [build commands](#formal-verification) check both constructions. [Audit.lean](Audit.lean) prints the theorem statements and their axiom dependencies.

@@ -61,6 +61,8 @@ For the last column, $h=t+1$ must belong to $E$. If $h=2$, then $t=1$. If $h\ge4
 
 Each internal block has twelve digits, all in $\{3,4,5,6,7,8,9\}$. The leading part is $K^3-g=3936677946359996$. At $t=T$, we have $s_T=1$, $s_{T+1}=0$, $A(3L)=0$, and $B(3L)=1$, so the final block is $X-D=999999000000$. The displayed identity gives the ordinary base-$X$ expansion of $Dv_n^3$. Dividing by $D$ removes the last six zeros and leaves $999999$ at the end. The leading part supplies a $3$, and the resulting length is $16+12T-6=36L-2$. These lengths are strictly increasing, proving that the cubes are distinct.
 
-## Numerical check
+## Verification
+
+The [Lean formalization](DecimalCubes.lean) proves the digit decomposition and the infinitude statements in the `DecimalCubes.MinimumThree` namespace. The [repository instructions](README.md#formal-verification) show how to build the proof and audit its axioms.
 
 Run `node verify-minimum-three.mjs` from the repository root to compare the first 16 cubes with the formula by exact integer arithmetic. The construction and written proof were developed with assistance from OpenAI Codex.
