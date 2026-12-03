@@ -1,4 +1,8 @@
-# Infinitely many decimal cubes omitting zero and one
+# Infinite families of cubes with least decimal digit 2 or 3
+
+This repository gives two explicit constructions, one for each minimum digit. Both families contain infinitely many distinct cubes.
+
+## Cubes with least digit 2 (OEIS A333206)
 
 [Read the paper (PDF)](decimal-cubes.pdf) · [LaTeX source](decimal-cubes.tex) · [Lean proof](DecimalCubes.lean)
 
@@ -11,7 +15,7 @@ Start with `u(0) = 899` and set `u(n+1) = 10^(4·2^n) u(n) − 1`. Every cube in
 
 The note proves the claim for every index and discusses M. F. Hasler’s earlier observations about consecutive cubes with disjoint digit sets. [Israel’s question (OEIS A333206)](https://oeis.org/A333206) · [Hasler’s comments (OEIS A030290)](https://oeis.org/A030290)
 
-## Formal verification
+### Formal verification
 
 The proof uses Lean 4.36.0 and mathlib v4.36.0. From the repository root, with Elan installed, run
 
@@ -33,7 +37,7 @@ All names below are in the `DecimalCubes` namespace. The development uses mathli
 
 The 20 symbols in the proof encode the coefficient counts and boundary markers of the paper. Doubling the exponent range replaces each symbol by two children. An identity over an arbitrary integer radix certifies the value of every expanded word. Specializing to radix 10000 identifies the resulting blocks with 100 times the cube, and decimal concatenation removes the final two zeros. [Theorem statements and axiom audit](Audit.lean)
 
-## Numerical check
+### Numerical check
 
 Run `python verify.py` to compare exact decimal multiplication against the block formula for indices 0 through 17. The largest cube checked has 1,572,861 digits. The script uses the Python standard library.
 

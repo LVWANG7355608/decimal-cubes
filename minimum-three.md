@@ -1,4 +1,4 @@
-# Infinitely many decimal cubes with least digit three
+# Infinitely many cubes with least decimal digit exactly 3
 
 Tianyu Zhang, December 2026
 
