@@ -1,0 +1,193 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Infinitely many decimal cubes omitting zero and one}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\emergencystretch}{1em}
+\title{Infinitely many decimal cubes\\omitting zero and one}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct infinitely many cubes whose least decimal digit is exactly two,
+answering a question of Robert Israel. Their roots satisfy
+\(u_0=899\) and \(u_{n+1}=10^{4\cdot 2^n}u_n-1\).
+The proof counts representations of an integer as a sum of two or three
+powers of two and determines every borrow in base \(10^4\).
+Among the \(12\cdot 2^n-3\) digits of \(u_n^3\),
+\(\binom{n+1}{3}+O(n^2)\) are different from nine as \(n\to\infty\).
+\end{abstract}
+
+\section{The question and the construction}
+Let \(m(v)\) be the least digit in the usual decimal expansion of a positive
+integer \(v\). In 1999 Hickerson constructed infinitely many cubes omitting
+zero, and Baxter gave a simpler formula for such a family~\cite{hb}.
+Kalogeropoulos later gave further examples of zeroless families~\cite{kal}.
+In 2020 Israel asked whether \(m(u^3)>1\) for infinitely many integers
+\(u\)~\cite{israel}. The first two members of the family below are
+\[
+899^3=726572699,\qquad 8989999^3=726572456539726969999.
+\]
+\begin{theorem}\label{thm:main}
+Let \(u_0=899\) and \(u_{n+1}=10^{4\cdot 2^n}u_n-1\) for \(n\ge0\).
+Then \(u_n^3\) begins with \(726\), has \(12\cdot2^n-3\) digits, and
+has least digit \(2\).
+\end{theorem}
+
+A related search predates Israel's question. In 2017 Hasler considered the
+sequence in which \(v_0=0\) and \(v_{i+1}\) is the least integer greater
+than \(v_i\) whose cube shares no digit with \(v_i^3\)~\cite{hasler}.
+He described an alternating pattern beginning at \(v_{24}=10^6\).
+When \(v_{2k}=10^{k-6}\), its cube uses only zero and one, so the next cube,
+if it exists, must omit both. The lower bound in Hasler's argument comes
+from the smallest admissible digit. For \(j=k-6\), a cube exceeding
+\(10^{3j}\) with all digits at least two is at least the repdigit
+\(2(10^{3j+1}-1)/9\). Hasler recorded the asymptotic relation
+\(v_{2k+1}\sim(20/9)^{1/3}v_{2k}\) and supplied code to search for the next
+term. The assertion that the pattern continues for all
+\(k\) would already imply infinitude. The lower bound and the search leave
+open whether a candidate is always found. Theorem~\ref{thm:main} proves
+infinitude directly. The distribution of the least such candidates in
+Hasler's sequence is a separate question.
+
+\section{The signed coefficients}
+Fix \(n\ge0\). Write \(X=10^4\), \(L=2^n\) and
+\(E=\{1,2,4,\ldots,L\}\), with \(E=\{1\}\) when \(n=0\). Then
+\begin{equation}\label{eq:root}
+ u_n=900X^{L-1}-\sum_{e\in E}X^{L-e}.
+\end{equation}
+At \(L=1\) this gives \(899\). Doubling \(L\) multiplies every old term
+by \(X^L\) and adds the term \(-1\), giving the defining recurrence.
+
+Let \(A(h)\) and \(B(h)\) count the ordered representations of \(h\) as a
+sum of two and three members of \(E\), respectively, allowing repetition.
+Set \(T=3L-1\). Expanding~\eqref{eq:root} and collecting powers of \(X\)
+gives
+\begin{align}
+100u_n^3 &=729X^T+\sum_{t=1}^{T} b_tX^{T-t},\label{eq:cube}\\
+b_t &=-24300\ind_{t\in E}+27A(t+1)-100B(t+1).\label{eq:coeff}
+\end{align}
+Here \(100\cdot900^3=729X^2\), \(300\cdot900^2=24300X\),
+and \(300\cdot900=27X\).
+
+\begin{lemma}\label{lem:coeff}
+For \(t\in E\) the coefficient \(b_t\) is \(-24273\) at \(t=1\),
+\(-24346\) at \(t=2\), and \(-24546\) at \(t\ge4\).
+For \(t\notin E\) it belongs to
+\[
+\{0,-100,-273,-300,-346,-546,-600\}.
+\]
+The value \(-100\) occurs exactly at \(t=T\).
+\end{lemma}
+\begin{proof}
+Put \(h=t+1\). For \(t=1,2\) in \(E\), the pairs \((A(h),B(h))\)
+are \((1,0),(2,1)\), respectively. For \(t\in E\) with \(t\ge4\) the two
+summands must be \(1,t\), and the three summands must be \(1,t/2,t/2\).
+This gives \((2,3)\) and proves the first assertion.
+
+Now let \(t\notin E\). An unordered representation by two distinct
+powers is determined by the two set bits of \(h\). A representation by
+two equal powers makes \(h\) itself a power of two. Thus \(A(h)\) is
+\(0\), \(1\), or \(2\).
+
+If \(A(h)=1\), then \(h\ge4\) is a power of two. Its only triple, up
+to order, is \((h/2,h/4,h/4)\), so \(B(h)=3\).
+If \(A(h)=2\), write \(h=x+y\) with \(x<y\) in \(E\). We have \(x\ge2\),
+since \(x=1\) would give \(t=y\). Any triple must contain equal terms
+because \(h\) has just two set bits. Merging two equal terms recovers
+\((x,y)\). Splitting \(x\) gives three orders, and splitting \(y\) gives
+one order for \(y=2x\) and three otherwise. Hence \(B(h)=4\) or \(6\).
+
+If \(A(h)=0\), a triple of distinct terms is uniquely determined up to
+order and gives \(B(h)=6\). A triple with a repeated term has at most two
+set bits in its sum, so it cannot coexist with a distinct triple.
+Merging equal terms must produce a power outside \(E\), necessarily \(2L\).
+The triple is then \((L,L,h-2L)\) up to order and has one or three orders.
+The remaining possibility is \(B(h)=0\). Substitution
+in~\eqref{eq:coeff} gives the stated list. The value \(-100\) requires
+\((A(h),B(h))=(0,1)\), hence the triple \((L,L,L)\).
+Conversely \(h=3L\) has exactly that triple and no pair.
+\end{proof}
+
+\section{The decimal blocks}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For \(1\le t\le T\) set \(s_t=1+2\ind_{t\in E}\), and set \(s_{T+1}=0\).
+The proposed block at position \(t\) is
+\[
+ d_t=b_t+Xs_t-s_{t+1}.
+\]
+Indeed, consecutive borrow terms cancel in the identity
+\[
+ (729-s_1)X^T+\sum_{t=1}^{T}d_tX^{T-t}=100u_n^3.
+\]
+It suffices to read the digits of these blocks and check that each lies
+between \(0\) and \(X-1\). The last block is \(d_T=-100+X=9900\).
+For \(t<T\) the possibilities are given below. A dash denotes a
+combination excluded by the position of the next power of two.
+\begin{center}
+\begin{tabular}{r rr @{\hspace{2em}} r rr}
+\toprule
+\(b_t\)&\(s_{t+1}=1\)&\(s_{t+1}=3\)&
+\(b_t\)&\(s_{t+1}=1\)&\(s_{t+1}=3\)\\
+\midrule
+\(-24273\)&5726&5724&\(-273\)&9726&9724\\
+\(-24346\)&5653&---&\(-300\)&9699&---\\
+\(-24546\)&5453&---&\(-346\)&9653&---\\
+\(0\)&9999&---&\(-546\)&9453&---\\
+&&&\(-600\)&9399&---\\
+\bottomrule
+\end{tabular}
+\end{center}
+To verify the columns with \(s_{t+1}=3\), observe that \(t+1\in E\).
+If \(t+1=2\), then \(t=1\) and \(b_t=-24273\).
+For \(t+1\ge4\) in \(E\), the integer \(t\) is odd and greater than one,
+and \(A(t+1)=1\), so \(b_t=-273\).
+Every internal block therefore uses only digits from \(2\) through \(9\).
+The leading block is \(729-s_1=726\). Dividing by \(100\) leaves \(99\)
+from the final block. The digit \(2\) occurs in the leading block, and
+the total length is \(3+4T-2=12L-3\).
+\end{proof}
+
+\begin{corollary}
+As \(n\to\infty\), the number of digits of \(u_n^3\) different from nine
+is \(\binom{n+1}{3}+O(n^2)\). In particular the proportion of nines tends
+to one.
+\end{corollary}
+\begin{proof}
+Every three distinct members of \(E\) give a distinct sum \(h\) with
+three set bits. For \(t=h-1\) we have \(t,t+1\notin E\),
+\(A(h)=0\), and \(B(h)=6\). Each such position contributes one digit
+different from nine in the block \(9399\). All other positions with
+\(b_t\ne0\) come from a single power, a pair, or a triple with a repeated
+power, by~\eqref{eq:coeff}. There are \(O(|E|^2)\) such positions.
+At most \(|E|\) positions receive a borrow of three. The remaining
+internal blocks are \(9999\), and the two ends contribute only a bounded
+number of digits. The claim follows from \(|E|=n+1\).
+\end{proof}
+
+\paragraph{Use of AI tools.}
+OpenAI Codex was used to search for the recurrence, develop and check the
+block argument, and prepare the manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{hb} D.~Hickerson and L.~Baxter, contributions to
+\href{https://groups.google.com/g/sci.math/c/wbrYGeKw5y0/m/4g-QljIS6lMJ}{\emph{Cube conjecture}}
+and \href{https://groups.google.com/g/sci.math/c/gX5a49ZCYrc/m/lTSZRKNdjZoJ}{\emph{Cubes lacking zeros}},
+respectively, \texttt{sci.math}, April 1999. See also
+\href{https://oeis.org/A052427}{OEIS A052427}.
+\bibitem{hasler} M.~F. Hasler, comments dated 12 November 2017 on
+\href{https://oeis.org/A030289}{A030289} and
+\href{https://oeis.org/A030290}{A030290},
+\emph{The On-Line Encyclopedia of Integer Sequences}.
+\bibitem{israel} R.~Israel, \href{https://oeis.org/A333206}{A333206},
+\emph{The On-Line Encyclopedia of Integer Sequences}, 12 March 2020.
+\bibitem{kal} G.~Kalogeropoulos, contribution to
+\href{https://www.primepuzzles.net/puzzles/puzz_1168.htm}{Puzzle 1168,
+\emph{Primes for the Baxter--Hickerson function}}, March 2024.
+\end{thebibliography}
+\end{document}
