@@ -170,6 +170,12 @@ internal blocks are \(9999\), and the two ends contribute only a bounded
 number of digits. The claim follows from \(|E|=n+1\).
 \end{proof}
 
+\paragraph{Formal verification.}
+The accompanying \href{https://github.com/LVWANG7355608/decimal-cubes/blob/main/DecimalCubes.lean}{Lean development}
+proves Theorem~\ref{thm:main} using mathlib's decimal digit function.
+Counting the digits different from nine under the same block subdivision
+also gives the exact value \((n^3+9n^2+38n+42)/6\).
+
 \paragraph{Use of AI tools.}
 OpenAI Codex was used to search for the recurrence, develop and check the
 block argument, and prepare the manuscript.

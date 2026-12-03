@@ -1,6 +1,6 @@
 # Infinitely many decimal cubes omitting zero and one
 
-[Read the paper (PDF)](decimal-cubes.pdf) · [LaTeX source](decimal-cubes.tex)
+[Read the paper (PDF)](decimal-cubes.pdf) · [LaTeX source](decimal-cubes.tex) · [Lean proof](DecimalCubes.lean)
 
 Start with `u(0) = 899` and set `u(n+1) = 10^(4·2^n) u(n) − 1`. Every cube in this family begins with 726, has exactly `12·2^n − 3` decimal digits, and has least digit 2. The first two examples are
 
@@ -10,5 +10,29 @@ Start with `u(0) = 899` and set `u(n+1) = 10^(4·2^n) u(n) − 1`. Every cube in
 ```
 
 The note proves the claim for every index and discusses M. F. Hasler’s earlier observations about consecutive cubes with disjoint digit sets. [Israel’s question (OEIS A333206)](https://oeis.org/A333206) · [Hasler’s comments (OEIS A030290)](https://oeis.org/A030290)
+
+## Formal verification
+
+The proof uses Lean 4.36.0 and mathlib v4.36.0. From the repository root, with Elan installed, run
+
+```sh
+lake exe cache get
+lake build
+lake env lean Audit.lean
+```
+
+All names below are in the `DecimalCubes` namespace. The development uses mathlib's `Nat.digits 10`, which lists digits from least to most significant.
+
+| Declaration | Statement |
+| --- | --- |
+| `decimal_expansion`, `digit_count` | The cube starts with 726, ends with 99 and has exactly `12·2^n − 3` digits. Every intervening digit is at least 2. |
+| `least_digit` | For every index, the minimum of the actual decimal digit list of the cube is exactly 2. |
+| `oeis_A333206`, `infinitely_many_roots` | There are arbitrarily large roots with least cube digit greater than 1, and infinitely many with least cube digit exactly 2. |
+| `infinitely_many_cubes` | The set of perfect cubes whose decimal digit lists contain neither 0 nor 1 is infinite. |
+| `non_nines_exact` | The number of digits other than 9 in the nth cube equals `(n³ + 9n² + 38n + 42)/6`. |
+
+The 20 symbols in the proof encode the coefficient counts and boundary markers of the paper. Doubling the exponent range replaces each symbol by two children. An identity over an arbitrary integer radix certifies the value of every expanded word. Specializing to radix 10000 identifies the resulting blocks with 100 times the cube, and decimal concatenation removes the final two zeros. [Theorem statements and axiom audit](Audit.lean)
+
+## Numerical check
 
 Run `python verify.py` to compare exact decimal multiplication against the block formula for indices 0 through 17. The largest cube checked has 1,572,861 digits. The script uses the Python standard library.
