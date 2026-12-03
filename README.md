@@ -36,3 +36,9 @@ The 20 symbols in the proof encode the coefficient counts and boundary markers o
 ## Numerical check
 
 Run `python verify.py` to compare exact decimal multiplication against the block formula for indices 0 through 17. The largest cube checked has 1,572,861 digits. The script uses the Python standard library.
+
+## Cubes with least digit 3 (OEIS A291642)
+
+Starting from `v(0) = 157897999999` and taking `v(n+1) = 10^(12·2^n) v(n) − 1` gives infinitely many distinct cubes with least decimal digit exactly 3. Every cube in this family starts with 3936677946359996 and has `36·2^n − 2` digits. In particular, [OEIS A291642](https://oeis.org/A291642) is infinite.
+
+The [proof note](minimum-three.md) gives the signed coefficients and the complete borrow calculation. Run `node verify-minimum-three.mjs` to check the first 16 cubes against the block formula using exact integer arithmetic.
